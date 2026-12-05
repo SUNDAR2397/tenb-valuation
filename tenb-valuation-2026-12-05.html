@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenable Valuation</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface: #fcfcfb; --line: #dcdbd6; --grid: #ebeae6;
+  --ink: #0b0b0b; --ink2: #52514e; --ink3: #7a7975;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --band1: rgba(82,81,78,.10); --band2: rgba(82,81,78,.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2926;
+    --ink: #f0efec; --ink2: #c3c2b7; --ink3: #9a998f;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --band1: rgba(195,194,183,.10); --band2: rgba(195,194,183,.18);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2926;
+  --ink: #f0efec; --ink2: #c3c2b7; --ink3: #9a998f;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+  --band1: rgba(195,194,183,.10); --band2: rgba(195,194,183,.18);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.2rem; margin: 40px 0 6px; }
+p { margin: 8px 0; max-width: 68ch; }
+.lede { color: var(--ink2); font-size: 1.05rem; }
+.muted { color: var(--ink2); }
+.small { font-size: .85rem; color: var(--ink2); }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 14px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 18px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile .k { font-size: .8rem; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.tile .v { font-size: 1.9rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .n { font-size: .85rem; color: var(--ink2); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; }
+.ctl label { display: flex; justify-content: space-between; font-size: .9rem; color: var(--ink2); }
+.ctl label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--s1); }
+.ctl .hint { font-size: .78rem; color: var(--ink3); }
+.out { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin: 14px 0 4px; }
+.out .big { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.out .vs { color: var(--ink2); }
+svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+svg text { fill: var(--ink2); font: 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+svg .strong { fill: var(--ink); font-weight: 600; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--ink2); margin: 6px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .85rem; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 5; }
+.chartwrap { position: relative; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--ink2); font-weight: 600; }
+td.num, th.num { text-align: right; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--ink2); font-size: .9rem; }
+.callout { border-left: 4px solid var(--s2); padding: 4px 0 4px 14px; margin: 14px 0; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+@media (max-width: 520px) { .out .big { font-size: 2rem; } }
+.scroll{overflow-x:auto} .step{display:inline-block;background:var(--s1);color:#fff;border-radius:999px;padding:1px 10px;font-size:.8rem;margin-right:6px} code{overflow-wrap:anywhere;background:var(--grid);padding:1px 5px;border-radius:4px;font-size:.9em} h3{font-size:1.05rem;margin:20px 0 6px} table.fit td,table.fit th{padding:6px 6px}</style>
+</head>
+<body>
+<main>
+<h1>Tenable (TENB) valued step by step</h1>
+<p class="lede">Tenable sells software that finds security weaknesses in company networks and cloud systems. It is profitable but only just, and most of its "profit" in company announcements ignores what it pays its staff in shares. This page values it the same way as Columbia and Target, with one important extra step: <b>treating that share pay as a real cost</b>. Company numbers are from the quarterly report filed 3 November 2026 and the 28 October earnings release.</p>
+<div class="tiles">
+ <div class="tile"><div class="k">Price, 4 Dec</div><div class="v">$56.11</div><div class="n">market value $6.4bn; up from $32 in September</div></div>
+ <div class="tile"><div class="k">My value, base case</div><div class="v">$12</div><div class="n">about a fifth of the price</div></div>
+ <div class="tile"><div class="k">Bear to bull</div><div class="v">$4 – $28</div><div class="n">even the bull is half the price</div></div>
+ <div class="tile"><div class="k">Needed for the price</div><div class="v">26%</div><div class="n">yearly growth at the industry margin</div></div>
+</div>
+<div class="callout"><p><b>In plain words.</b> Tenable is growing about 9% a year and its margins are improving. But after counting the shares it hands to employees (about $190 million a year, 18% of sales), its real operating margin is under 5%. The method values it at about <b>$12</b> a share, and even the most generous combination I could build reaches about <b>$40</b>. The price is <b>$56</b>. Something the method does not capture is being paid for: hopes about artificial-intelligence demand, a possible takeover, or a lower discount rate than I use. I can't tell which from the filings. This is a lesson in method, not advice.</p></div>
+
+<h2><span class="step">1</span>The facts, from the filings</h2>
+<div class="card scroll"><table class="fit">
+<tr><th>Fact</th><th class="num">Value</th><th>Source</th></tr>
+<tr><td>Revenue, last 12 months</td><td class="num">$1,067m</td><td>9 months to 30 Sep 2026 $807.0m + Q4 2025 $260.5m. Q3 growth 9.5%</td></tr>
+<tr><td>Operating profit (GAAP), last 12 months</td><td class="num">$47m</td><td>$37.8m + $8.9m. This counts share pay as a cost</td></tr>
+<tr><td>Restructuring cost</td><td class="num">$3.2m</td><td>one-off in 2026, added back</td></tr>
+<tr><td>Share-based pay (9 months)</td><td class="num">$143.7m</td><td>statement of equity; about $192m a year, 18% of revenue</td></tr>
+<tr><td>Company's "non-GAAP" operating margin</td><td class="num">27.1%</td><td>Q3. It leaves out share pay and the amortization of past purchases. GAAP margin the same quarter: 6.0%</td></tr>
+<tr><td>Cash and short-term investments</td><td class="num">$495m</td><td>$317.4m + $177.9m</td></tr>
+<tr><td>Convertible notes</td><td class="num">$800m</td><td>issued 15 Sep 2026, 0.25% interest, due 2031. Can be turned into shares at $44.84</td></tr>
+<tr><td>Operating leases</td><td class="num">$62.1m</td><td>discount rate 6.2%</td></tr>
+<tr><td>Old term loan</td><td class="num">$0</td><td>repaid with the note money ($358m)</td></tr>
+<tr><td>Shares</td><td class="num">104.9m</td><td>outstanding on 30 Sep (133.6m issued less 28.7m bought back). I use 114.0m, the company's own diluted figure, which counts unvested shares</td></tr>
+<tr><td>Buybacks</td><td class="num">$454m</td><td>in 9 months, 18.2m shares ($170m of it with the note money)</td></tr>
+<tr><td>Deferred revenue</td><td class="num">$863m</td><td>customers who paid in advance; the company owes them service</td></tr>
+<tr><td>Guidance 2026</td><td class="num">$1.084–1.087bn</td><td>revenue; "unlevered free cash flow" $289–295m; non-GAAP operating profit $270–273m</td></tr></table></div>
+<h3>Four choices that matter for Tenable</h3>
+<ul>
+<li><b>Share pay is a real cost.</b> Employees are paid partly in shares, which the company then buys back with cash ($454m this year!) or lets dilute you. The company's non-GAAP profit ignores it, and its "free cash flow" ($292m guided) also ignores it, since no cash leaves. I use the GAAP profit, which counts it. Margin: <b>4.4%</b>; with the restructuring added back <b>4.7%</b>; with lease interest ($3.8m) added back <b>5.0%</b>. If you ignore share pay, a $1.07bn company with 27% margin looks 5 times more profitable.</li>
+<li><b>Convertible notes are debt.</b> I count the $800m face value as debt, as they must be repaid in cash in 2031 (principal is paid in cash). Because the price is above the $44.84 conversion price, holders would also get extra value (about $200m, $1.76 a share). The 114m share count likely already covers most of it, so I do not subtract it again. The company also paid $64m for "capped calls", which cover part of that extra cost.</li>
+<li><b>Capital tied up.</b> Book equity is minus $26m, because buybacks ($828m so far) reduced it, and customers' advance payments fund much of the business. That makes "sales per dollar of capital" look like 3.1, which is distorted. <b>I use the industry's 1.54 instead.</b> This is the one place I do not use the company's own number. With 3.1, the base value is only $14.</li>
+<li><b>Which margin.</b> Today's margin is mine to settle, see below.</li></ul>
+
+<h2><span class="step">2</span>The four guesses</h2>
+<div class="card scroll"><table class="fit">
+<tr><th>Input</th><th>Options</th><th>My choice and why</th></tr>
+<tr><td><b>Growth</b></td><td>8–9% as now; faster with new products; slower</td><td><b>8% in year 1 and 8% a year to year 5</b>, then fading to 2.5%. Guidance gives about 8.6% for 2026 and the Q4 guide about 7%. Security software is a growth market, but Tenable has grown 9% to 13% a year recently.</td></tr>
+<tr><td><b>Margin</b> in year 10</td><td>Stay at 5%; its non-GAAP view (27%); the software industry's 33%</td><td><b>19.1%</b>, halfway between today's 5.0% and the industry's 33.2% (after share pay), reached over about 8 years. The industry average is lifted by giants like Microsoft and Oracle. Tenable's margin rose from -0.9% to about 4.7% in a year, so improvement is real. I assume it continues but not all the way.</td></tr>
+<tr><td><b>Reinvestment</b></td><td>Company's own or industry's</td><td><b>Industry's 1.54</b> sales per dollar of capital (see above).</td></tr>
+<tr><td><b>Risk</b></td><td>Company's price swings or the industry's</td><td>Software's unlevered beta of <b>1.25</b> (his January 2026 data). With $862m of debt and leases, Tenable's beta works out to 1.38, cost of capital <b>10.4%</b> early on, 9.5% in the long run.</td></tr></table></div>
+<p class="small">Risk-free rate 5.08% (ten-year Treasury, 3 Dec, FRED). Equity premium 4.41% (Damodaran's 1 Nov reading, the latest I verified). Tax rate 25%. Credit spread is a mid-quality 1.84% from his January table; I did not find Tenable's own credit rating in the filings.</p>
+
+<h2><span class="step">3</span>Ten years of cash</h2>
+<div class="card scroll"><table class="fit">
+<tr><th>Year</th><th class="num">Revenue $m</th><th class="num">Margin</th><th class="num">Profit after tax $m</th><th class="num">Reinvest $m</th><th class="num">Cash to owners $m</th><th class="num">Shrink rate</th><th class="num">Worth today of $1</th></tr>
+<tr><td>1</td><td class='num'>1,153</td><td class='num'>5.0%</td><td class='num'>44</td><td class='num'>60</td><td class='num'>-16</td><td class='num'>10.4%</td><td class='num'>0.91</td></tr><tr><td>2</td><td class='num'>1,245</td><td class='num'>8.6%</td><td class='num'>80</td><td class='num'>65</td><td class='num'>15</td><td class='num'>10.4%</td><td class='num'>0.82</td></tr><tr><td>3</td><td class='num'>1,345</td><td class='num'>10.3%</td><td class='num'>104</td><td class='num'>70</td><td class='num'>34</td><td class='num'>10.4%</td><td class='num'>0.74</td></tr><tr><td>4</td><td class='num'>1,452</td><td class='num'>12.1%</td><td class='num'>132</td><td class='num'>75</td><td class='num'>56</td><td class='num'>10.4%</td><td class='num'>0.67</td></tr><tr><td>5</td><td class='num'>1,568</td><td class='num'>13.8%</td><td class='num'>163</td><td class='num'>70</td><td class='num'>93</td><td class='num'>10.4%</td><td class='num'>0.61</td></tr><tr><td>6</td><td class='num'>1,677</td><td class='num'>15.6%</td><td class='num'>196</td><td class='num'>63</td><td class='num'>133</td><td class='num'>10.3%</td><td class='num'>0.55</td></tr><tr><td>7</td><td class='num'>1,774</td><td class='num'>17.4%</td><td class='num'>231</td><td class='num'>54</td><td class='num'>177</td><td class='num'>10.1%</td><td class='num'>0.50</td></tr><tr><td>8</td><td class='num'>1,857</td><td class='num'>19.1%</td><td class='num'>266</td><td class='num'>43</td><td class='num'>223</td><td class='num'>9.9%</td><td class='num'>0.46</td></tr><tr><td>9</td><td class='num'>1,924</td><td class='num'>19.1%</td><td class='num'>276</td><td class='num'>31</td><td class='num'>245</td><td class='num'>9.7%</td><td class='num'>0.42</td></tr><tr><td>10</td><td class='num'>1,972</td><td class='num'>19.1%</td><td class='num'>283</td><td class='num'>32</td><td class='num'>251</td><td class='num'>9.5%</td><td class='num'>0.38</td></tr></table>
+<p class="small">The lump after year 10 (terminal value) is <b>67%</b> of the total, because the cash grows only after the margin improves. That makes the answer sensitive to the margin and to the discount rate.</p></div>
+
+<h2><span class="step">4</span>From the business to one share</h2>
+<div class="card scroll"><table class="fit">
+<tr><td>Value of the operating business</td><td class="num">$1,739m</td></tr>
+<tr><td>+ cash and short-term investments</td><td class="num">+$495m</td></tr>
+<tr><td>&minus; convertible notes ($800m) and leases ($62m)</td><td class="num">&minus;$862m</td></tr>
+<tr><td><b>= value belonging to shareholders</b></td><td class="num"><b>$1,372m</b></td></tr>
+<tr><td>&divide; 114.0m shares</td><td class="num"><b>$12.04 a share</b></td></tr></table></div>
+
+<h2><span class="step">5</span>The history, and what the price needs</h2>
+<div class="card"><svg viewBox="0 0 860 290" role="img" aria-label="Tenable GAAP operating margin by year against the software industry margin"><rect x="60" y="150" width="50" height="92" rx="3" fill="var(--s2)"/><text x="85" y="256" text-anchor="middle" class="strong">-25.6%</text><text x="85" y="270" text-anchor="middle" opacity="0">2019</text><text x="85" y="272" text-anchor="middle">2019</text><rect x="150" y="150" width="50" height="30" rx="3" fill="var(--s2)"/><text x="175" y="194" text-anchor="middle" class="strong">-8.3%</text><text x="175" y="270" text-anchor="middle" opacity="0">2020</text><text x="175" y="272" text-anchor="middle">2020</text><rect x="240" y="150" width="50" height="28" rx="3" fill="var(--s2)"/><text x="265" y="192" text-anchor="middle" class="strong">-7.7%</text><text x="265" y="270" text-anchor="middle" opacity="0">2021</text><text x="265" y="272" text-anchor="middle">2021</text><rect x="330" y="150" width="50" height="36" rx="3" fill="var(--s2)"/><text x="355" y="200" text-anchor="middle" class="strong">-9.9%</text><text x="355" y="270" text-anchor="middle" opacity="0">2022</text><text x="355" y="272" text-anchor="middle">2022</text><rect x="420" y="150" width="50" height="24" rx="3" fill="var(--s2)"/><text x="445" y="188" text-anchor="middle" class="strong">-6.5%</text><text x="445" y="270" text-anchor="middle" opacity="0">2023</text><text x="445" y="272" text-anchor="middle">2023</text><rect x="510" y="150" width="50" height="3" rx="3" fill="var(--s2)"/><text x="535" y="167" text-anchor="middle" class="strong">-0.8%</text><text x="535" y="270" text-anchor="middle" opacity="0">2024</text><text x="535" y="272" text-anchor="middle">2024</text><rect x="600" y="150" width="50" height="3" rx="3" fill="var(--s2)"/><text x="625" y="167" text-anchor="middle" class="strong">-0.9%</text><text x="625" y="270" text-anchor="middle" opacity="0">2025</text><text x="625" y="272" text-anchor="middle">2025</text><rect x="690" y="133" width="50" height="17" rx="3" fill="var(--s1)"/><text x="715" y="127" text-anchor="middle" class="strong">4.7%</text><text x="715" y="180" text-anchor="middle" opacity="0">TTM clean</text><text x="715" y="272" text-anchor="middle">TTM clean</text><line x1="40" x2="820" y1="150" y2="150" stroke="var(--ink3)"/><line x1="40" x2="820" y1="30" y2="30" stroke="var(--s2)" stroke-width="2" stroke-dasharray="6 4"/><text x="820" y="24" text-anchor="end" class="strong halo">software industry (after stock pay): 33.2%</text></svg>
+<p class="small">GAAP operating margin by year (this counts share pay), from the screener database. The last bar is the last 12 months without restructuring. Orange dashed: the software industry's margin after share pay.</p></div>
+<div class="card scroll"><table class="fit"><tr><th>Margin in year 10 \ growth, years 2 to 5</th><th class="num">4%</th><th class="num">6%</th><th class="num">8%</th><th class="num">10%</th><th class="num">13%</th></tr><tr><td><b>10.0%</b></td><td class='num'>$4</td><td class='num'>$4</td><td class='num'>$4</td><td class='num'>$4</td><td class='num'>$4</td></tr><tr><td><b>15.0%</b></td><td class='num'>$7</td><td class='num'>$8</td><td class='num'>$8</td><td class='num'>$9</td><td class='num'>$10</td></tr><tr><td><b>20.0%</b></td><td class='num'>$11</td><td class='num'>$12</td><td class='num'>$13</td><td class='num'>$14</td><td class='num'>$16</td></tr><tr><td><b>25.0%</b></td><td class='num'>$15</td><td class='num'>$16</td><td class='num'>$17</td><td class='num'>$19</td><td class='num'>$22</td></tr><tr><td><b>30.0%</b></td><td class='num'>$18</td><td class='num'>$20</td><td class='num'>$22</td><td class='num'>$24</td><td class='num'>$27</td></tr><tr><td><b>33.2%</b></td><td class='num'>$21</td><td class='num'>$23</td><td class='num'>$25</td><td class='num'>$27</td><td class='num'>$31</td></tr></table>
+<p class="small">Value per share. Price: $56.11. Even the industry's 33% margin with 13% growth gives only about $31. The price needs a year-10 margin of about 68% (impossible), or at the industry's margin growth of about 26% a year for four years (the company is growing 9%).</p></div>
+<div class="callout"><p><b>The lesson.</b> Tenable's value rests on one question: will its margin, <b>after paying employees in shares</b>, climb from under 5% to 20% or more? Each extra 5 points of long-run margin adds about $5 a share. Growth matters, but less: from 4% to 13% growth adds only about $5 at a 20% margin.</p></div>
+
+<h2><span class="step">6</span>Three stories</h2>
+<div class="card scroll"><table class="fit"><tr><th>Story</th><th>What happens</th><th class="num">Value / share</th></tr>
+<tr><td><b>Stall</b></td><td>Sales +7%, then 4%; margin only 10%; 2% after year 10</td><td class="num"><b>$4</b></td></tr>
+<tr><td><b>Steady (base)</b></td><td>Sales +8% a year to year 5; margin 19%</td><td class="num"><b>$12</b></td></tr>
+<tr><td><b>Breakout</b></td><td>Sales +9%, then 13%; margin 30%; 3% after year 10</td><td class="num"><b>$28</b></td></tr></table></div>
+<p>If the margin never improves (stays at today's 5.0%), the value is about $0, since the cash earned barely covers the cost of the capital.</p>
+
+<h2><span class="step">7</span>Why the price is so far above my value</h2>
+<div class="card"><ul>
+<li><b>The discount rate.</b> My early-years cost of capital is 10.4%. With the lowest rate I would defend (equity premium 3.5% and industry beta 1.0, giving 8.5%), the base value is $16, and with the industry's margin $31. All three generous assumptions together (low rate, 33% margin, 13% then 10% growth) give about $40.</li>
+<li><b>Share pay.</b> If you ignore it, as the company's own numbers do, the story looks very different: guided free cash flow of $292m is 4.6% of the market value, and non-GAAP profit per share is about $2.18 (26 times at this price). But 66% of that free cash flow is the share pay it left out ($192m).</li>
+<li><b>The price swings.</b> The stock was $32 on 10 September, $50.75 on 30 October, $38.60 on 17 November, $45.70 on 25 November and $56.11 on 4 December: up 12% on 3 December alone. No filing since the 28 October results explains it. The company bought back 6.8m shares last quarter, one reason the price is firm. I do not know why it rose; a bid for the company would explain it, but I have no evidence of one.</li>
+<li><b>Takeovers.</b> Security companies are often bought at big premiums, which this method does not model.</li></ul></div>
+
+<h2><span class="step">8</span>Where my answer could be wrong</h2>
+<div class="card"><ul>
+<li><b>Margin.</b> It is my judgment. At the industry's 33% the value is $25; at 25% it is $17.</li>
+<li><b>Risk.</b> A 5.0% equity premium (Kroll's figure) gives $11; an industry beta of 1.0 gives $13.</li>
+<li><b>Capital.</b> Using Tenable's own 3.1 sales per dollar of capital gives $14, so this matters little.</li>
+<li><b>Shares.</b> With the 104.9m actually outstanding (not counting unvested shares) the value is $13. I used the higher count to be careful.</li>
+<li><b>Accumulated tax losses.</b> Tenable has an accumulated deficit of $881m, which may reduce its future tax. I did not credit it.</li>
+<li><b>Not read.</b> I did not read Tenable's 10-K or its customer data (annual recurring revenue, net retention), so I cannot judge how sticky its customers are.</li>
+<li><b>Not advice.</b> This is research, not advice.</li></ul></div>
+
+<h2><span class="step">9</span>Against the other companies</h2>
+<div class="card scroll"><table class="fit"><tr><th></th><th class="num">Kohl's</th><th class="num">Target</th><th class="num">Columbia</th><th class="num">Tenable</th></tr>
+<tr><td>Latest-quarter sales growth</td><td class="num">+1.3%</td><td class="num">+7.1%</td><td class="num">+2.0%</td><td class="num">+9.5%</td></tr>
+<tr><td>Repeatable margin (lease-adjusted)</td><td class="num">4.6%</td><td class="num">5.1%</td><td class="num">7.8%</td><td class="num">5.0% (after share pay)</td></tr>
+<tr><td>Price vs my base value</td><td class="num">3.9 times</td><td class="num">2.1 times</td><td class="num">1.6 times</td><td class="num">4.7 times</td></tr></table></div>
+<p>Tenable is the fastest grower here and the most expensive relative to my value. The more a price depends on margins that do not exist yet, the more the answer depends on your assumptions about the future, so read it as a way to ask "what must be true?".</p>
+<p class="small">Sources: Tenable 10-Q for the quarter to 30 Sep 2026 (filed 3 Nov), Q3 earnings release (8-K 28 Oct), FRED, Damodaran's January 2026 Software (System &amp; Application) data and 1 Nov 2026 premium, screener database. Model: <code>tools/kss_damodaran.py</code> on <code>tools/ginzu.py</code>; page: <code>tools/build_tenb_valuation.py</code>. Research and education, not investment advice.</p>
+</main>
+</body>
+</html>
