@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beginner's Guide to Valuing a Stock</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f4; --surface: #fcfcfb; --line: #dcdbd6; --grid: #ebeae6;
+  --ink: #0b0b0b; --ink2: #52514e; --ink3: #7a7975;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+  --band1: rgba(82,81,78,.10); --band2: rgba(82,81,78,.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2926;
+    --ink: #f0efec; --ink2: #c3c2b7; --ink3: #9a998f;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --band1: rgba(195,194,183,.10); --band2: rgba(195,194,183,.18);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2926;
+  --ink: #f0efec; --ink2: #c3c2b7; --ink3: #9a998f;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+  --band1: rgba(195,194,183,.10); --band2: rgba(195,194,183,.18);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 -apple-system, "Segoe UI", system-ui, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 1.2rem; margin: 40px 0 6px; }
+p { margin: 8px 0; max-width: 68ch; }
+.lede { color: var(--ink2); font-size: 1.05rem; }
+.muted { color: var(--ink2); }
+.small { font-size: .85rem; color: var(--ink2); }
+code { overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 14px 0; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 18px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile .k { font-size: .8rem; color: var(--ink2); text-transform: uppercase; letter-spacing: .04em; }
+.tile .v { font-size: 1.9rem; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile .n { font-size: .85rem; color: var(--ink2); }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; }
+.ctl label { display: flex; justify-content: space-between; font-size: .9rem; color: var(--ink2); }
+.ctl label b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.ctl input[type=range] { width: 100%; accent-color: var(--s1); }
+.ctl .hint { font-size: .78rem; color: var(--ink3); }
+.out { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; margin: 14px 0 4px; }
+.out .big { font-size: 2.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.out .vs { color: var(--ink2); }
+svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+svg text { fill: var(--ink2); font: 12px -apple-system, "Segoe UI", system-ui, sans-serif; }
+svg .strong { fill: var(--ink); font-weight: 600; }
+svg text.halo { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .85rem; color: var(--ink2); margin: 6px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: .85rem; box-shadow: 0 2px 10px rgba(0,0,0,.15); display: none; white-space: nowrap; z-index: 5; }
+.chartwrap { position: relative; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--ink2); font-weight: 600; }
+td.num, th.num { text-align: right; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--ink2); font-size: .9rem; }
+.callout { border-left: 4px solid var(--s2); padding: 4px 0 4px 14px; margin: 14px 0; }
+.chip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+@media (max-width: 520px) { .out .big { font-size: 2rem; } }
+
+html { scroll-behavior: smooth; }
+a { color: var(--s1); }
+.toc ol { margin: 8px 0 0; padding-left: 1.3em; columns: 2; column-gap: 28px; }
+.toc li { margin: 2px 0; break-inside: avoid; }
+.steps { display: grid; gap: 10px; margin: 14px 0; }
+.step { display: grid; grid-template-columns: 36px 1fr; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.step .n { width: 30px; height: 30px; border-radius: 50%; background: var(--s1); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.big-list li { margin: 10px 0; }
+.gloss dl { margin: 0; }
+.gloss dt { font-weight: 650; margin-top: 12px; }
+.gloss dd { margin: 2px 0 0; color: var(--ink2); }
+ul, ol { max-width: 68ch; }
+code { overflow-wrap: anywhere; background: var(--grid); padding: 1px 5px; border-radius: 4px; font-size: .9em; }
+@media (max-width: 600px) { .toc ol { columns: 1; } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>How to value a stock: a beginner's guide, using Kohl's</h1>
+<p class="lede">You do not need to know finance to read this page. Every word is explained. At the end you will know what the numbers mean, what they do not mean, and what to do next. Read it from the top, or jump to the part you need.</p>
+
+<div class="card toc">
+  <strong>On this page</strong>
+  <ol>
+    <li><a href="#price-value">Price and value are two different things</a></li>
+    <li><a href="#shop">The idea in one small calculator</a></li>
+    <li><a href="#kohls">Kohl's, step by step</a></li>
+    <li><a href="#debt">Why debt matters so much here</a></li>
+    <li><a href="#answer">The answer, and how to read it</a></li>
+    <li><a href="#play">Try the real model</a></li>
+    <li><a href="#assets">What if you sold everything?</a></li>
+    <li><a href="#do">What to do with this</a></li>
+    <li><a href="#learn">How to learn more</a></li>
+    <li><a href="#words">Plain-English glossary</a></li>
+  </ol>
+</div>
+
+<h2 id="price-value">1. Price and value are two different things</h2>
+<p><b>Price</b> is what people pay for a stock today. You can see it on any screen. It moves every second, and it moves because of hope, fear and news.</p>
+<p><b>Value</b> is what the business is worth. You cannot see it. You have to work it out. The idea behind this whole project is simple:</p>
+<div class="callout">
+  <p><b>A business is worth the cash it will give its owners in the future, adjusted for time and for risk.</b></p>
+</div>
+<p>Think about buying a small shop. You would ask three questions:</p>
+<ol>
+  <li><b>How much cash will it make for me each year?</b></li>
+  <li><b>Will that cash grow, stay flat, or shrink?</b></li>
+  <li><b>How sure am I?</b> A shop in a busy street is safer than a shop in a street that is emptying.</li>
+</ol>
+<p>The professor who wrote the six books in this project, <b>Aswath Damodaran</b>, teaches how to answer these three questions for a big company. His method is called a <b>discounted cash flow</b> valuation (DCF for short). The next part shows the whole idea in one line.</p>
+
+<h2 id="shop">2. The idea in one small calculator</h2>
+<p>Imagine a shop that makes you a steady profit every year. Its value is:</p>
+<div class="callout"><p><b>Value = next year's profit ÷ (risk rate − growth rate)</b></p></div>
+<p>The <b>risk rate</b> (the finance word is <i>discount rate</i>) is the return you would demand for taking this risk. A safer shop gets a lower risk rate. A risky shop gets a higher one. Move the sliders and watch the value.</p>
+<div class="card">
+  <div class="controls">
+    <div class="ctl"><label>Profit next year ($) <b id="s-profit-v"></b></label><input id="s-profit" type="range" min="50" max="500" step="10" value="100"></div>
+    <div class="ctl"><label>Growth each year <b id="s-g-v"></b></label><input id="s-g" type="range" min="-5" max="6" step="0.5" value="2"><div class="hint">Negative means the shop is shrinking</div></div>
+    <div class="ctl"><label>Risk rate <b id="s-r-v"></b></label><input id="s-r" type="range" min="6" max="16" step="0.5" value="10"><div class="hint">Higher means riskier</div></div>
+  </div>
+  <div class="out"><span class="big" id="s-val">–</span><span class="vs" id="s-note"></span></div>
+</div>
+<p>Three things to notice. Higher profit means higher value. Higher growth means higher value. <b>Higher risk means lower value.</b> The real model does exactly this sum, but year by year for ten years, and then adds a final value for the years after that.</p>
+
+<h2 id="kohls">3. Kohl's, step by step</h2>
+<p>Kohl's is a US chain of department stores. Its stock price is <b>$24</b>. I valued it with Damodaran's method. Here is each step, with the real numbers.</p>
+
+<div class="steps">
+  <div class="step"><div class="n">1</div><div><b>Tell the story first.</b> Kohl's sells clothes, shoes and home goods in a market that is shrinking. It has no clear edge over Macy's, Target or Amazon. A new management team cut costs, so profit per dollar of sales has improved. My story: <i>sales shrink slowly, profit per dollar of sales recovers a little, and the company never earns more than it costs to run.</i></div></div>
+  <div class="step"><div class="n">2</div><div><b>Turn the story into sales.</b> Sales are about <b>$15.4 billion</b> a year. In my story they fall about 0.8% next year, then about 0.5% a year, then slowly stop falling.</div></div>
+  <div class="step"><div class="n">3</div><div><b>Decide how much of each sales dollar is profit.</b> This is the <b>operating margin</b>. Kohl's makes about <b>4.4¢</b> of profit on each $1 of sales today. The industry average is 6.5¢. Macy's makes about 5.9¢. In my story Kohl's reaches <b>5.0¢</b> in five years. This is the most important guess in the whole valuation.</div></div>
+  <div class="step"><div class="n">4</div><div><b>Subtract what it costs to keep the business running.</b> A store chain must spend money on stores and stock to make its sales. The model ties this spending to sales. When sales shrink, a little cash comes back from closing stores.</div></div>
+  <div class="step"><div class="n">5</div><div><b>Add up the cash for ten years, then add a final value.</b> Cash that arrives later is worth less than cash today, and Kohl's is risky. The model shrinks each future dollar by about 8.5% for every year of waiting. That rate is the <b>cost of capital</b>. A dollar ten years away counts for only about 45¢ today.</div></div>
+  <div class="step"><div class="n">6</div><div><b>Take away the debt, add the cash, divide by the shares.</b> What is left belongs to the owners of the stock. That is the value per share.</div></div>
+</div>
+
+<h2 id="debt">4. Why debt matters so much here</h2>
+<p>The owners of a stock get paid last. First the lenders and landlords get paid. Only what is left belongs to the owners.</p>
+<p>Kohl's owes about <b>$6.4 billion</b>. That includes loans, store leases, and some other long-term payments. The market values all the shares together at only about <b>$2.8 billion</b>. So the owners hold a thin slice on top of a big pile of debt.</p>
+<div class="card">
+  <svg id="stack" viewBox="0 0 860 110" role="img" aria-label="Kohl's: shares 2.8 billion, debt and leases 6.4 billion"></svg>
+  <p class="small">USD billions. Debt includes loans $1.3bn, finance leases and financing obligations $2.4bn, and store leases $2.7bn. Source: Kohl's 10-Q for the quarter ended 1 Aug 2026.</p>
+</div>
+<p>A thin slice reacts strongly to small changes. If the business earns a little more, the slice grows a lot. If it earns a little less, the slice can almost disappear. This is why one small guess, like the profit margin, changes the answer so much.</p>
+
+<h2 id="answer">5. The answer, and how to read it</h2>
+<div class="tiles">
+  <div class="tile"><div class="k">Price today</div><div class="v">$24.00</div><div class="n">what people pay</div></div>
+  <div class="tile"><div class="k">Value from earnings</div><div class="v">$5.59</div><div class="n">my best estimate</div></div>
+  <div class="tile"><div class="k">Value if sold off</div><div class="v">$8–18</div><div class="n">if stores and stock sold at 54–67% of book</div></div>
+</div>
+<p>In plain words: <b>the price is far above what the business earns.</b> So what has to be true for $24 to be fair? There are two ways:</p>
+<ul>
+  <li><b>Profit per sales dollar rises to about 7¢.</b> That is higher than the industry average and higher than Macy's. Kohl's has not earned this much since early 2022, when sales were higher.</li>
+  <li><b>Or the stores Kohl's owns can be sold for roughly what they are worth on its books.</b> Kohl's owns 402 of its 1,153 stores. That land and those buildings are carried at about $4.2 billion. If they sold at about that figure, the stock would be worth about $24.</li>
+</ul>
+<div class="callout">
+  <p><b>The most useful result is not the $5.59.</b> It is the list above. The market price is a bet on a recovery or on real estate. Your job is to decide whether you believe that bet.</p>
+</div>
+
+<h2 id="play">6. Try the real model</h2>
+<p>This is the real Kohl's model, with every other input fixed. You change only the profit margin Kohl's reaches in five years. Watch where the value crosses the $24 price.</p>
+<div class="card">
+  <div class="controls">
+    <div class="ctl"><label>Profit per $1 of sales in five years <b id="k-m-v"></b></label><input id="k-m" type="range" min="3" max="9" step="0.05" value="5"><div class="hint">Today about 4.4¢ · Macy's 5.9¢ · industry 6.5¢</div></div>
+  </div>
+  <div class="out"><span class="big" id="k-val">–</span><span class="vs" id="k-note"></span></div>
+  <svg id="k-bar" viewBox="0 0 860 120" role="img" aria-label="Value per share compared with the 24 dollar price"></svg>
+  <p class="small" id="k-need"></p>
+</div>
+
+<h2 id="assets">7. What if you sold everything?</h2>
+<p>An earnings valuation asks what the business will earn. Another question is what the pieces would fetch if sold. Damodaran says to do both for a shrinking company and keep the higher number. He uses the recovery rates from failed retailers: Sears recovered 54% to 67% of book value, and J.C. Penney about 50%.</p>
+<p><b>Book value</b> is what the company's own accounts say an asset is worth. It is a cost figure, not a market price.</p>
+<div class="card">
+  <div class="controls">
+    <div class="ctl"><label>Share of book value recovered <b id="a-p-v"></b></label><input id="a-p" type="range" min="30" max="100" step="1" value="54"><div class="hint">His failed-retailer range: 50% to 67%</div></div>
+  </div>
+  <div class="out"><span class="big" id="a-val">–</span><span class="vs" id="a-note"></span></div>
+  <p class="small" id="a-need"></p>
+</div>
+<p class="small">This estimate is generous. It does not subtract the costs of closing stores, taxes on gains, or claims from landlords.</p>
+
+<h2 id="do">8. What to do with this</h2>
+<div class="card">
+<ol class="big-list">
+  <li><b>Do not buy or sell from this page alone.</b> It is one method, with a few judgment calls. It is a way to ask better questions. It is not advice.</li>
+  <li><b>Ask: "What has to be true for $24?"</b> The answer is a margin near 7¢ or real estate sold near book value. Look for news that supports or weakens either.</li>
+  <li><b>Watch the next earnings report.</b> Kohl's usually reports its third quarter in late November. Check whether profit improved from real selling and cost cuts, or from a one-time tariff refund. Check whether sales fell more than the company said they would.</li>
+  <li><b>Know your own style.</b> This method judges a business by its worth. Your trend screener judges a stock by its price movement. Both are real approaches, and they can disagree. Kohl's has already doubled from its low. That is momentum, not value. Value investing needs patience of three to five years.</li>
+  <li><b>Check the guesses.</b> Open the full model page and move the sliders. The margin and the cost of capital change the answer the most. Ask yourself which guesses you believe.</li>
+</ol>
+</div>
+
+<h2 id="learn">9. How to learn more</h2>
+<p>Read in this order:</p>
+<ol>
+  <li>This page, then the full model page (<code>kss-damodaran-explainer.html</code>) to see the sliders.</li>
+  <li>The wiki page <code>synthesis.md</code>, section 1. It has the whole framework on one page.</li>
+  <li>The book <b>The Little Book of Valuation</b>. It is short and practical.</li>
+  <li>The book <b>Narrative and Numbers</b>. It shows how a story becomes numbers, which is the heart of Kohl's step 1 to 3.</li>
+  <li>The others when you want more: <b>Investment Valuation</b> (every method), <b>The Dark Side of Valuation</b> (hard cases like Kohl's), <b>Strategic Risk Taking</b> (how to think about risk) and <b>Investment Philosophies</b> (the styles of investing and the evidence).</li>
+</ol>
+<p>The wiki also has step-by-step checklists in <code>wiki/checklists/</code>, for example "value a mature company". You can ask me to value any other stock the same way.</p>
+
+<h2 id="words">10. Plain-English glossary</h2>
+<div class="card gloss">
+<dl>
+  <dt>Revenue (or sales)</dt><dd>All the money a company takes in from customers, before any costs.</dd>
+  <dt>Operating margin</dt><dd>The cents of profit the company keeps from each $1 of sales, after the costs of running the business, before interest and tax.</dd>
+  <dt>Cash flow</dt><dd>Money that actually moves in and out. Profit is an accounting number; cash is real.</dd>
+  <dt>Discount rate / cost of capital</dt><dd>The return investors demand for taking the risk. A dollar later is worth less than a dollar now, and a risky dollar is worth less than a safe one. The model shrinks future cash by this rate.</dd>
+  <dt>Risk-free rate</dt><dd>What a government bond pays. About 5.1% for the 10-year US bond in November 2026. It is the starting point for every risk rate.</dd>
+  <dt>Equity risk premium</dt><dd>The extra return investors demand for owning stocks instead of government bonds. About 4.4% to 5% in 2026.</dd>
+  <dt>Beta</dt><dd>How strongly a stock moves when the whole market moves. Above 1 means it swings more than the market.</dd>
+  <dt>Lease</dt><dd>A rental contract, for example for a store. The books treat long store leases as debt, because the company must keep paying.</dd>
+  <dt>Financing obligation</dt><dd>Another debt-like payment promise. Kohl's has about $452 million, which I missed at first.</dd>
+  <dt>Discounted cash flow (DCF)</dt><dd>The method on this page: add up future cash, shrunk for time and risk.</dd>
+  <dt>Terminal value</dt><dd>The value of all the cash after year ten, counted as one lump.</dd>
+  <dt>ROIC (return on capital)</dt><dd>How much profit a company makes on each dollar invested in it. If this is below the cost of capital, the company earns less than it costs.</dd>
+  <dt>Book value</dt><dd>What the company's accounts say an asset is worth, usually based on what it cost.</dd>
+  <dt>Liquidation value</dt><dd>What you would get if you sold the assets off.</dd>
+  <dt>Intrinsic value</dt><dd>The value of a business based on what it will earn, not on today's price.</dd>
+  <dt>Momentum</dt><dd>A stock's recent price direction. Momentum can run far from value, and for a long time.</dd>
+</dl>
+</div>
+
+<div class="callout">
+  <p><b>An honest note.</b> I made mistakes on the way. My first answers ($5, then $18) were wrong. I had missed $452 million of debt-like obligations and used one rule that is not his. I found both by reading the filings and his own spreadsheet, and the answer is now $5.59. Treat all the numbers as an estimate, and the sliders as the real lesson. This is a learning tool and is not investment advice.</p>
+</div>
+
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, text) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+const fm = (x, d = 2) => (x < 0 ? "−$" : "$") + Math.abs(x).toFixed(d);
+
+/* ---- 2. the shop ---- */
+function shop() {
+  const p = +$("s-profit").value, g = +$("s-g").value / 100, r = +$("s-r").value / 100;
+  $("s-profit-v").textContent = "$" + p; $("s-g-v").textContent = (g * 100).toFixed(1) + "%"; $("s-r-v").textContent = (r * 100).toFixed(1) + "%";
+  if (r <= g) { $("s-val").textContent = "–"; $("s-note").textContent = "The risk rate must be higher than growth, or the sum has no answer."; return; }
+  const v = p / (r - g);
+  $("s-val").textContent = "$" + Math.round(v).toLocaleString();
+  $("s-note").textContent = "= " + p + " ÷ (" + (r * 100).toFixed(1) + "% − " + (g * 100).toFixed(1) + "%)";
+}
+["s-profit", "s-g", "s-r"].forEach(k => $(k).addEventListener("input", shop)); shop();
+
+/* ---- 4. capital stack ---- */
+(function () {
+  const svg = $("stack"), parts = [["Shares (all owners)", 2.8, "var(--s1)", 1], ["Loans 1.3", 1.3, "var(--ink3)", .85], ["Finance leases and obligations 2.4", 2.4, "var(--ink3)", .6], ["Store leases 2.7", 2.7, "var(--ink3)", .4]];
+  const total = parts.reduce((a, p) => a + p[1], 0), W = 860, gap = 2; let x = 0;
+  parts.forEach((p, i) => { const w = p[1] / total * W - gap; svg.appendChild(el("rect", { x, y: 8, width: w, height: 48, rx: 4, fill: p[2], "fill-opacity": p[3] })); svg.appendChild(el("text", { x: x + 8, y: 78, class: i === 0 ? "strong" : "" }, p[0])); if (i === 0) svg.appendChild(el("text", { x: x + 8, y: 98, class: "strong" }, "$" + p[1].toFixed(1) + "bn")); x += w + gap; });
+})();
+
+/* ---- 6. the real Kohl's model (same engine as the full page, verified against his spreadsheet) ---- */
+const K = { REV0: 15430, CASH: 821, DEBT: 6421, EQBOOK: 4168, SHARES: 118, PRICE: 24, TMARG: 0.25, TEFF: 0.241 };
+K.STC = K.REV0 / (K.EQBOOK + K.DEBT - K.CASH);
+const MCAP = K.PRICE * K.SHARES;
+function ginzu(s) {
+  const bl = s.bu * (1 + 0.75 * K.DEBT / MCAP), ke = s.rf + bl * s.erp, wd = K.DEBT / (K.DEBT + MCAP);
+  const w0 = (1 - wd) * ke + wd * (s.rf + s.sp) * 0.75;
+  const wT = s.rule === "mine" ? 0.0797 : s.rf + s.erp, gT = s.gT;
+  const rev = [K.REV0];
+  for (let t = 1; t <= 10; t++) { const g = t === 1 ? s.g1 : t <= 5 ? s.g25 : s.g25 - (s.g25 - gT) * (t - 5) / 5; rev.push(rev[t - 1] * (1 + g)); }
+  rev.push(rev[10] * (1 + gT));
+  let pv = 0, df = 1, ic = K.EQBOOK + K.DEBT - K.CASH; const rows = [];
+  for (let t = 1; t <= 10; t++) {
+    const m = t === 1 ? s.m1 : (t > s.my ? s.mT : s.mT - (s.mT - s.m1) / s.my * (s.my - t));
+    const tax = t <= 5 ? K.TEFF : K.TEFF + (K.TMARG - K.TEFF) * (t - 5) / 5;
+    const w = t <= 5 ? w0 : w0 - (w0 - wT) * (t - 5) / 5;
+    const nopat = rev[t] * m * (1 - tax), re = (rev[t + 1] - rev[t]) / s.stc, fcff = nopat - re;
+    df /= (1 + w); pv += fcff * df; rows.push({ t, rev: rev[t], m, tax, nopat, re, fcff, w, roic: nopat / ic }); ic += re;
+  }
+  const nT = rev[11] * rows[9].m * (1 - K.TMARG), roicT = rows[9].w, fT = nT - (gT > 0 ? gT / roicT * nT : 0);
+  const tv = fT / (wT - gT), pvtv = tv * df, v = pv + pvtv;
+  const vop = v * (1 - s.pf) + 0.5 * v * s.pf, eq = vop - K.DEBT + K.CASH;
+  return { rows, ps: eq / K.SHARES, eq, vop, tvShare: pvtv / v, w0, wT, ke, bl, wd };
+}
+const BASE = { rf: .051, erp: .0441, bu: .78, sp: .0275, g1: -.008, g25: -.005, gT: .01, m1: (592 + 0.070 * 2709 - 100) / 15430, mT: .05, my: 5, stc: K.STC, pf: 0, rule: "his" };
+
+function kohls() {
+  const m = +$("k-m").value / 100, S = Object.assign({}, BASE, { mT: m }), v = ginzu(S).ps;
+  $("k-m-v").textContent = (m * 100).toFixed(2) + "¢";
+  $("k-val").textContent = v <= 0 ? "$0" : fm(v);
+  $("k-note").textContent = v <= 0 ? "the shares would be worth almost nothing" : (v / 24 * 100 - 100 >= 0 ? "+" : "−") + Math.abs(v / 24 * 100 - 100).toFixed(0) + "% vs the $24 price";
+  let lo = 0, hi = 0.2; for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; (ginzu(Object.assign({}, BASE, { mT: mid })).ps < 24 ? lo = mid : hi = mid); }
+  $("k-need").textContent = "With all other inputs unchanged, $24 needs " + (lo * 100).toFixed(1) + "¢ of profit per $1 of sales. Kohl's makes about 4.4¢ today.";
+  const svg = $("k-bar"); svg.innerHTML = "";
+  const X = x => 120 + x / 40 * 640, val = Math.max(0, v);
+  svg.appendChild(el("text", { x: 0, y: 34 }, "Value")); svg.appendChild(el("rect", { x: 120, y: 16, width: Math.max(2, X(Math.min(val, 40)) - 120), height: 28, rx: 4, fill: "var(--s1)" }));
+  svg.appendChild(el("text", { x: 0, y: 86 }, "Price")); svg.appendChild(el("rect", { x: 120, y: 68, width: X(24) - 120, height: 28, rx: 4, fill: "var(--ink3)" }));
+  svg.appendChild(el("text", { x: X(Math.min(val, 40)) + 8, y: 36, class: "strong halo" }, fm(val))); svg.appendChild(el("text", { x: X(24) + 8, y: 88, class: "strong halo" }, "$24.00"));
+}
+$("k-m").addEventListener("input", kohls); kohls();
+
+/* ---- 7. sell everything ---- */
+function assets() {
+  const p = +$("a-p").value / 100, nonCash = 8778, cash = 821, claims = 4598, sh = 118, v = (p * nonCash + cash - claims) / sh;
+  $("a-p-v").textContent = (p * 100).toFixed(0) + "%";
+  $("a-val").textContent = v <= 0 ? "$0" : fm(v);
+  $("a-note").textContent = v <= 0 ? "less than the debts: nothing left for owners" : (v / 24 * 100 - 100 >= 0 ? "+" : "−") + Math.abs(v / 24 * 100 - 100).toFixed(0) + "% vs the $24 price";
+  $("a-need").textContent = "The $24 price needs about " + (((24 * sh + claims - cash) / nonCash) * 100).toFixed(0) + "% recovered on everything the company owns that is not cash.";
+}
+$("a-p").addEventListener("input", assets); assets();
+</script>
+
+</body>
+</html>
